@@ -1,9 +1,9 @@
 name: Build LiteLLM arm64 offline tar
 
 on:
-  push:
+  pull_request:
     branches:
-      - litellm-arm64-tar
+      - master
   workflow_dispatch:
 
 permissions:
