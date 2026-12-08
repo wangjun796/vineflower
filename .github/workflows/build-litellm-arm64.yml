@@ -1,0 +1,38 @@
+name: Build LiteLLM arm64 offline tar
+
+on:
+  push:
+    branches:
+      - litellm-arm64-tar
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Pull arm64 LiteLLM image
+        run: docker pull --platform linux/arm64 ghcr.io/berriai/litellm:v1.112.3
+
+      - name: Verify architecture
+        run: docker image inspect ghcr.io/berriai/litellm:v1.112.3 --format '{{.Architecture}}' | grep -q arm64
+
+      - name: Save and compress docker archive
+        run: |
+          docker save ghcr.io/berriai/litellm:v1.112.3 -o litellm-v1.112.3-arm64.tar
+          gzip -1 litellm-v1.112.3-arm64.tar
+          ls -lh litellm-v1.112.3-arm64.tar.gz
+
+      - name: Publish release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: litellm-arm64-v1.112.3
+          name: LiteLLM v1.112.3 arm64 offline image
+          body: |
+            Docker save archive for linux/arm64.
+            Import with: docker load -i litellm-v1.112.3-arm64.tar.gz
+          files: litellm-v1.112.3-arm64.tar.gz
+          generate_release_notes: false
