@@ -17,11 +17,14 @@ jobs:
       - name: Pull arm64 LiteLLM image via daocloud mirror
         run: docker pull --platform linux/arm64 m.daocloud.io/ghcr.io/berriai/litellm:v1.112.3
 
+      - name: Verify arm64 architecture
+        run: |
+          ARCH=$(docker image inspect --format '{{.Architecture}}' m.daocloud.io/ghcr.io/berriai/litellm:v1.112.3)
+          echo "arch=$ARCH"
+          test "$ARCH" = "arm64"
+
       - name: Tag image
         run: docker tag m.daocloud.io/ghcr.io/berriai/litellm:v1.112.3 litellm:v1.112.3-arm64
-
-      - name: Verify architecture
-        run: docker image inspect litellm:v1.112.3-arm64 --format '{{.Architecture}}' | grep -q arm64
 
       - name: Save and compress docker archive
         run: |
